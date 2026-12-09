@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة التغذية العلاجية الذكية | مشروع تخرج كلية الزراعة</title>
+
+    <!-- استدعاء خط Cairo من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- استدعاء مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- إعدادات Tailwind المخصصة للخط والألوان -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ECFDF5',
+                            100: '#D1FAE5',
+                            500: '#10B981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065F46',
+                            900: '#064E3B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #F8FAFC;
+            color: #1E293B;
+            scroll-behavior: smooth;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* تحسين شكل شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== الشريط العلوي (Navbar) ==================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('calculator')">
+                <div
+                    class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-200">
+                    <!-- أيقونة ورقة نبات / تغذية -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-800 leading-tight"> منصه سلومه
+                        علشان معرفش اسمها </h1>
+                    <p class="text-xs text-emerald-600 font-semibold">مشروع سلومه
+                    </p>
+                </div>
+            </div>
+
+            <!-- أزرار التنقل السريع -->
+            <nav class="flex items-center gap-2 sm:gap-3">
+                <button onclick="switchView('calculator')" id="nav-calc-btn"
+                    class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+                    1. الحاسبة الغذائية
+                </button>
+                <button onclick="goToGroups()" id="nav-groups-btn"
+                    class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+                    2. المجموعات المرضية
+                </button>
+            </nav>
+        </div>
+
+        <!-- شريط النتائج المثبت (يظهر بعد حساب البيانات) -->
+        <div id="pinned-metrics-bar"
+            class="hidden bg-emerald-900 text-white py-2.5 px-4 border-t border-emerald-800 shadow-inner">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                <div class="flex items-center gap-2 font-bold text-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>ملخص مؤشراتك الحيوية:</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+                    <div><span class="text-emerald-300">BMI:</span> <strong id="pin-bmi">--</strong></div>
+                    <div><span class="text-emerald-300">BMR:</span> <strong id="pin-bmr">--</strong> <span
+                            class="text-xs">سعر</span></div>
+                    <div><span class="text-emerald-300">إجمالي الطاقة:</span> <strong id="pin-tdee">--</strong> <span
+                            class="text-xs">سعر/يوم</span></div>
+                    <div><span class="text-emerald-300">البروتين:</span> <strong id="pin-protein">--</strong> <span
+                            class="text-xs">جم/يوم</span></div>
+                </div>
+                <button onclick="switchView('calculator')"
+                    class="text-xs underline text-emerald-200 hover:text-white">تعديل البيانات</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== المحتوى الرئيسي ==================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- رسالة تنبيه مخصصة بدلاً من alert() -->
+        <div id="toast-message"
+            class="hidden fixed bottom-5 left-5 z-50 bg-slate-800 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-700 fade-in">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <p id="toast-text" class="text-sm font-medium"></p>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- المرحلة الأولى: التقييم الغذائي والحاسبة الذكية (Calculator View) -->
+        <!-- ===================================================================== -->
+        <section id="view-calculator" class="fade-in">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <span
+                    class="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">الخطوة
+                    الأولى: التقييم الأنثروبومتري</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">احسب مؤشراتك الحيوية واحتياجاتك
+                    اليومية</h2>
+                <p class="text-slate-500 text-sm sm:text-base">أدخل بياناتك الأساسية بدقة لحساب مؤشر كتلة الجسم ومعدل
+                    الأيض وإجمالي الطاقة والبروتين قبل اختيار النظام العلاجي.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- نموذج إدخال البيانات -->
+                <div class="lg:col-span-5 bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2">
+                        <span
+                            class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-extrabold">1</span>
+                        البيانات الشخصية والنشاط البدني
+                    </h3>
+
+                    <form id="nutrition-form" class="space-y-4">
+                        <!-- النوع -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">النوع (الجنس)</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="gender" value="male" class="peer sr-only" checked>
+                                    <div
+                                        class="p-3 rounded-2xl border-2 border-slate-200 text-center font-bold text-slate-600 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-700 transition">
+                                        👨 ذكر
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="gender" value="female" class="peer sr-only">
+                                    <div
+                                        class="p-3 rounded-2xl border-2 border-slate-200 text-center font-bold text-slate-600 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-700 transition">
+                                        👩 أنثى
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- السن، الوزن، الطول -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label for="age" class="block text-xs font-bold text-slate-700 mb-1.5">السن
+                                    (سنة)</label>
+                                <input type="number" id="age" min="10" max="110" placeholder="مثال: 25" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label for="weight" class="block text-xs font-bold text-slate-700 mb-1.5">الوزن
+                                    (كجم)</label>
+                                <input type="number" id="weight" min="25" max="300" step="0.1" placeholder="مثال: 75"
+                                    required
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label for="height" class="block text-xs font-bold text-slate-700 mb-1.5">الطول
+                                    (سم)</label>
+                                <input type="number" id="height" min="100" max="240" placeholder="مثال: 175" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-semibold">
+                            </div>
+                        </div>
+
+                        <!-- مستوى النشاط البدني -->
+                        <div>
+                            <label for="activity" class="block text-sm font-bold text-slate-700 mb-1.5">مستوى النشاط
+                                البدني</label>
+                            <select id="activity"
+                                class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-semibold bg-white">
+                                <option value="1.2">خامل (عمل مكتبي - بدون رياضة)</option>
+                                <option value="1.375" selected>نشاط خفيف (مشي أو رياضة 1-3 أيام/أسبوع)</option>
+                                <option value="1.55">نشاط متوسط (رياضة متوسطة 3-5 أيام/أسبوع)</option>
+                                <option value="1.725">نشاط عالي (تمارين شاقة 6-7 أيام/أسبوع)</option>
+                                <option value="1.9">نشاط مكثف جداً (رياضي محترف أو عمل بدني شاق)</option>
+                            </select>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-lg shadow-emerald-200 transition transform active:scale-[0.99] flex items-center justify-center gap-2 mt-2">
+                            <span>احسب المؤشرات الأربعة الآن</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- عرض النتائج الأربعة -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- حالة ما قبل الحساب -->
+                    <div id="results-placeholder"
+                        class="bg-emerald-50/70 border-2 border-dashed border-emerald-200 rounded-3xl p-8 sm:p-12 text-center flex flex-col items-center justify-center min-h-[380px]">
+                        <div
+                            class="w-16 h-16 rounded-2xl bg-white text-emerald-600 flex items-center justify-center shadow-sm mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                        </div>
+                        <h4 class="text-lg font-bold text-slate-800 mb-1">في انتظار إدخال بياناتك</h4>
+                        <p class="text-sm text-slate-500 max-w-md">بمجرد الضغط على زر الحساب، ستظهر هنا نتائج مؤشر كتلة
+                            الجسم (BMI)، معدل الأيض الأساسي (BMR)، إجمالي الطاقة اليومية، واحتياجك من البروتين.</p>
+                    </div>
+
+                    <!-- بطاقات النتائج (تظهر بعد الحساب) -->
+                    <div id="results-container" class="hidden space-y-6 fade-in">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- 1. BMI -->
+                            <div
+                                class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 relative overflow-hidden">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">1. مؤشر
+                                        كتلة الجسم (BMI)</span>
+                                    <span id="bmi-badge"
+                                        class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">--</span>
+                                </div>
+                                <div class="flex items-baseline gap-2 my-2">
+                                    <span id="res-bmi" class="text-3xl font-extrabold text-slate-800">--</span>
+                                    <span class="text-xs font-semibold text-slate-500">كجم/م²</span>
+                                </div>
+                                <p id="bmi-desc" class="text-xs text-slate-500 leading-relaxed">يحدد تناسق الوزن مع
+                                    الطول وفق معايير منظمة الصحة العالمية.</p>
+                            </div>
+
+                            <!-- 2. BMR -->
+                            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">2. معدل
+                                        الأيض الأساسي (BMR)</span>
+                                    <span
+                                        class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700">وقت
+                                        الراحة</span>
+                                </div>
+                                <div class="flex items-baseline gap-2 my-2">
+                                    <span id="res-bmr" class="text-3xl font-extrabold text-slate-800">--</span>
+                                    <span class="text-xs font-semibold text-slate-500">سعر حراري / يوم</span>
+                                </div>
+                                <p class="text-xs text-slate-500 leading-relaxed">الطاقة اللازمة للعمليات الحيوية
+                                    الأساسية للجسم أثناء الراحة التامة.</p>
+                            </div>
+
+                            <!-- 3. Total Energy (TDEE) -->
+                            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">3.
+                                        إجمالي الطاقة (Total Energy)</span>
+                                    <span
+                                        class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700">شامل
+                                        النشاط</span>
+                                </div>
+                                <div class="flex items-baseline gap-2 my-2">
+                                    <span id="res-tdee" class="text-3xl font-extrabold text-emerald-600">--</span>
+                                    <span class="text-xs font-semibold text-slate-500">سعر حراري / يوم</span>
+                                </div>
+                                <p class="text-xs text-slate-500 leading-relaxed">إجمالي السعرات الحرارية اليومية
+                                    المطلوبة بناءً على مستوى نشاطك البدني.</p>
+                            </div>
+
+                            <!-- 4. Protein Requirement -->
+                            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">4.
+                                        احتياج البروتين (Protein)</span>
+                                    <span id="protein-factor-badge"
+                                        class="px-2.5 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700">--
+                                        جم/كجم</span>
+                                </div>
+                                <div class="flex items-baseline gap-2 my-2">
+                                    <span id="res-protein" class="text-3xl font-extrabold text-slate-800">--</span>
+                                    <span class="text-xs font-semibold text-slate-500">جرام / يوم</span>
+                                </div>
+                                <p class="text-xs text-slate-500 leading-relaxed">الكمية اليومية الموصى بها لبناء
+                                    الأنسجة والحفاظ على الكتلة العضلية.</p>
+                            </div>
+                        </div>
+
+                        <!-- زر الانتقال للمجموعات المرضية -->
+                        <div
+                            class="bg-gradient-to-l from-emerald-700 to-emerald-600 rounded-3xl p-6 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div>
+                                <h4 class="text-lg font-extrabold">تم حساب مؤشراتك بنجاح!</h4>
+                                <p class="text-emerald-100 text-xs sm:text-sm">انتقل الآن لاختيار المجموعة المرضية
+                                    والحالة الصحية لعرض النظام الغذائي المناسب.</p>
+                            </div>
+                            <button onclick="switchView('groups')"
+                                class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white text-emerald-800 hover:bg-emerald-50 font-extrabold text-sm shadow transition flex items-center justify-center gap-2 shrink-0">
+                                <span>اختيار الحالة المرضية</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- المرحلة الثانية: المجموعات المرضية الثلاث (Disease Groups View) -->
+        <!-- ===================================================================== -->
+        <section id="view-groups" class="hidden fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                <div>
+                    <span
+                        class="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">الخطوة
+                        الثانية: التصنيف الإكلينيكي</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">المجموعات المرضية العلاجية</h2>
+                    <p class="text-slate-500 text-sm mt-1">اختر الحالة المرضية من المجموعات الثلاث التالية لعرض النبذة
+                        العلمية، الخطة الغذائية، والبدائل.</p>
+                </div>
+                <button onclick="switchView('calculator')"
+                    class="self-start sm:self-center px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-bold flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                    <span>العودة للحاسبة</span>
+                </button>
+            </div>
+
+            <!-- حاوية المجموعات الثلاث (يتم توليدها ديناميكياً من JavaScript) -->
+            <div id="groups-container" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- سيتم حقن الكروت هنا -->
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- المرحلة الثالثة: صفحة تفاصيل المرض والدايت بلان (Disease Detail View) -->
+        <!-- ===================================================================== -->
+        <section id="view-disease-detail" class="hidden fade-in space-y-8">
+            <!-- شريط التنقل العلوي للصفحة -->
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <button onclick="switchView('groups')"
+                    class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-bold flex items-center gap-2 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                    <span>العودة للمجموعات المرضية</span>
+                </button>
+
+                <span id="detail-group-badge"
+                    class="px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                    اسم المجموعة
+                </span>
+            </div>
+
+            <!-- 1. بطاقة النبذة التعريفية، الأسباب، الأعراض، والمصدر العلمي -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div
+                    class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-6 mb-6">
+                    <div>
+                        <h2 id="detail-disease-name" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">اسم
+                            المرض</h2>
+                        <p id="detail-disease-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed">وصف
+                            المرض هنا...</p>
+                    </div>
+                    <!-- المصدر العلمي -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 shrink-0 md:max-w-xs">
+                        <span class="block text-[11px] font-bold text-slate-400 uppercase mb-1">📚 المصدر العلمي
+                            (Reference)</span>
+                        <p id="detail-disease-source" class="text-xs font-bold text-emerald-700 leading-snug">المصدر
+                            العلمي</p>
+                    </div>
+                </div>
+
+                <!-- الأسباب والأعراض -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- الأسباب -->
+                    <div class="bg-slate-50/80 rounded-2xl p-5 border border-slate-200/80">
+                        <h3 class="text-base font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+                            <span
+                                class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm">⚡</span>
+                            الأسباب الرئيسية للإصابة
+                        </h3>
+                        <ul id="detail-disease-causes" class="space-y-2 text-sm text-slate-700 list-disc list-inside">
+                            <!-- قائمة الأسباب -->
+                        </ul>
+                    </div>
+
+                    <!-- الأعراض -->
+                    <div class="bg-slate-50/80 rounded-2xl p-5 border border-slate-200/80">
+                        <h3 class="text-base font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+                            <span
+                                class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-sm">🩺</span>
+                            الأعراض الشائعة
+                        </h3>
+                        <ul id="detail-disease-symptoms" class="space-y-2 text-sm text-slate-700 list-disc list-inside">
+                            <!-- قائمة الأعراض -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. تحذير طبي هام (Medical Disclaimer) -->
+            <div class="bg-amber-50 border-r-4 border-amber-500 rounded-2xl p-5 shadow-sm flex items-start gap-4">
+                <div
+                    class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="text-base font-extrabold text-amber-900 mb-1">تنبيه وإخلاء مسؤولية طبي هام</h4>
+                    <p class="text-xs sm:text-sm text-amber-800 leading-relaxed">
+                        يجب أن يتم <strong>التشخيص الطبي أولاً بواسطة طبيب مختص</strong> وإجراء التحاليل المعملية
+                        اللازمة. الخطة الغذائية المعروضة أدناه هي خطة استرشادية مصممة وفق أسس التغذية العلاجية، ويُراعى
+                        تكييف الكميات مع احتياجك اليومي المحسوب (<span id="warning-user-calories"
+                            class="font-bold underline">--</span> سعر حراري).
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3. الخطة الغذائية اليومية والبدائل (Diet Plan & Alternatives) -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <span class="text-xs font-extrabold text-emerald-600 uppercase">البرنامج الغذائي العلاجي</span>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-800">الخطة الغذائية اليومية والبدائل
+                            المتاحة</h3>
+                    </div>
+                    <span class="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl font-semibold">
+                        💡 اضغط على "عرض البدائل" أسفل كل وجبة لتبديل الخيارات
+                    </span>
+                </div>
+
+                <!-- شبكة الوجبات -->
+                <div id="detail-diet-meals" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- سيتم توليد الوجبات وبدائلها هنا -->
+                </div>
+            </div>
+
+            <!-- 4. المصادر المسموحة والممنوعات الغذائية (Allowed & Restricted Foods) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- المصادر المسموحة والمفيدة -->
+                <div class="bg-emerald-50/60 rounded-3xl p-6 sm:p-7 border border-emerald-200">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-extrabold text-emerald-900">المصادر الغذائية المسموحة والمفيدة</h3>
+                            <p class="text-xs text-emerald-700">أطعمة يُنصح بالتركيز عليها لدعم الحالة الصحية</p>
+                        </div>
+                    </div>
+                    <ul id="detail-allowed-foods" class="space-y-2.5 text-sm text-emerald-950">
+                        <!-- قائمة المسموحات -->
+                    </ul>
+                </div>
+
+                <!-- الممنوعات والمحظورات -->
+                <div class="bg-rose-50/60 rounded-3xl p-6 sm:p-7 border border-rose-200">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-extrabold text-rose-900">الممنوعات والمحظورات الغذائية</h3>
+                            <p class="text-xs text-rose-700">أطعمة يجب تجنبها أو تقليلها بشدة لمنع المضاعفات</p>
+                        </div>
+                    </div>
+                    <ul id="detail-restricted-foods" class="space-y-2.5 text-sm text-rose-950">
+                        <!-- قائمة الممنوعات -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== تذييل الصفحة (Footer) ==================== -->
+    <footer class="bg-white border-t border-slate-200 mt-16 py-6 text-center text-slate-500 text-sm">
+        <p class="font-medium text-slate-700">منصة سلومه &copy; 2026</p>
+        <p class="mt-1 text-xs">جميع الحقوق محفوظة • المعلومات الواردة للأغراض التوعوية والإرشادية فقط</p>
+    </footer>
+
+    <!-- ==================== كود البرمجة وقاعدة بيانات الأمراض المؤقتة ==================== -->
+    <script>
+        // =========================================================================
+        // 1. قاعدة بيانات المجموعات الثلاث والأمراض (قابلة للتعديل والإضافة بسهولة)
+        // =========================================================================
+        const diseasesData = [
+            {
+                groupId: "group-1",
+                groupTitle: "المجموعة الأولى: أمراض التمثيل الغذائي والغدد",
+                groupIcon: "🧬",
+                groupDesc: "تشمل الاضطرابات المرتبطة بحرق الطاقة وإفراز الهرمونات ومستويات السكر في الدم.",
+                diseases: [
+                    {
+                        id: "diabetes-t2",
+                        name: "مرض السكري من النوع الثاني",
+                        shortDesc: "اضطراب استقلابي مزمن يتميز بارتفاع مستويات الجلوكوز في الدم نتيجة مقاومة الإنسولين.",
+                        description: "مرض السكري من النوع الثاني هو حالة مزمنة تؤثر على طريقة استقلاب الجسم للسكر (الجلوكوز)، حيث يقاوم الجسم تأثير هرمون الإنسولين أو لا ينتج كمية كافية منه للحفاظ على مستوى طبيعي للسكر في الدم.",
+                        source: "منظمة الصحة العالمية (WHO) والجمعية الأمريكية للسكري (ADA - 2025)",
+                        causes: [
+                            "زيادة الوزن والسمنة خاصة تمركز الدهون في منطقة البطن.",
+                            "قلة النشاط البدني والخمول لفترات طويلة.",
+                            "العوامل الوراثية والتاريخ العائلي للإصابة بالسكري.",
+                            "الإفراط في تناول السكريات البسيطة والكربوهيدرات المكررة."
+                        ],
+                        symptoms: [
+                            "زيادة العطش وكثرة التبول خاصة أثناء الليل.",
+                            "الشعور المستمر بالإرهاق والتعب العام.",
+                            "بطء التئام الجروح وتشوش الرؤية أحياناً.",
+                            "زيادة الشعور بالجوع رغم تناول الطعام."
+                        ],
+                        dietPlan: [
+                            {
+                                mealName: "وجبة الإفطار",
+                                icon: "🌅",
+                                mainMeal: "نصف رغيف خبز بلدي (أسمر) + 4 ملاعق فول مدمس بزيت الزيتون والليمون + شرائح خيار وطماطم.",
+                                alternatives: [
+                                    "بديل 1: 2 بيضة مسلوقة + شريحة توست أسمر + كوب زبادي لايت + خضروات ورقية.",
+                                    "بديل 2: 4 ملاعق شوفان مطبوخ بالحليب خالي الدسم مع رشة قرفة و5 حبات لوز نيء.",
+                                    "بديل 3: قطعة جبن قريش (100 جم) بزيت الزيتون والزعتر + نصف رغيف سن + خيار."
+                                ]
+                            },
+                            {
+                                mealName: "سناك صباحي",
+                                icon: "🍏",
+                                mainMeal: "ثمرة تفاح أخضر متوسطة الحجم + كوب شاي أخضر بدون سكر.",
+                                alternatives: [
+                                    "بديل 1: ثمرة كمثرى متوسطة أو جوافة واحدة.",
+                                    "بديل 2: حفنة صغيرة (15 جرام) من المكسرات النيئة غير المملحة (لوز أو عين جمل)."
+                                ]
+                            },
+                            {
+                                mealName: "وجبة الغداء",
+                                icon: "🍽️",
+                                mainMeal: "صدر دجاج مشوي (150 جم) + 5 ملاعق أرز بني أو فريك + طبق سلطة خضراء كبير + خضار سوتيه (كوسة وفاصوليا خضراء).",
+                                alternatives: [
+                                    "بديل 1: سمكة بلطي أو بوري مشوية (200 جم) + 4 ملاعق أرز صيادية قليل الزيت + سلطة خضراء.",
+                                    "بديل 2: قطعة لحم بقري أحمر مسلوق (120 جم) + طبق ملوخية أو بامية مطبوخة بطريقة صحية + نصف رغيف بلدي.",
+                                    "بديل 3: طبق عدس أصفر أو كشري صحي (عدس وحمص أكثر من الأرز) + سلطة خضراء."
+                                ]
+                            },
+                            {
+                                mealName: "سناك مسائي",
+                                icon: "🥜",
+                                mainMeal: "كوب ترمس مسلوق قليل الملح مع عصير ليمون.",
+                                alternatives: [
+                                    "بديل 1: كوب فشار محضر بالهواء الساخن بدون زبدة.",
+                                    "بديل 2: ثمرة برتقال متوسطة (تُؤكل كاملة ولا تُعصر)."
+                                ]
+                            },
+                            {
+                                mealName: "وجبة العشاء",
+                                icon: "🌙",
+                                mainMeal: "علبة زبادي يوناني أو بلدي منزوع الدسم + ملعقة صغيرة بذور شيا أو كتان + خيار.",
+                                alternatives: [
+                                    "بديل 1: علبة تونة مصفاة من الزيت ومغسولة بالخل والليمون + طبق سلطة.",
+                                    "بديل 2: 2 ثمرة فاكهة منخفضة المؤشر الجلايسيمي (كيوي أو فراولة) + كوب لبن رايب."
+                                ]
+                            }
+                        ],
+                        allowedFoods: [
+                            "الحبوب الكاملة (الشوفان، القمح الكامل، الفريك، الأرز البني).",
+                            "البقوليات (الفول، العدس، الحمص، الترمس) لغناها بالألياف.",
+                            "الخضروات الورقية وغير النشوية (السبانخ، الجرجير، البروكلي، الخيار، الكوسة).",
+                            "الأسماك الدهنية (السلمون، الماكريل، السردين) الغنية بأوميجا 3.",
+                            "الدهون الصحية باعتدال (زيت الزيتون البكر، الأفوكادو، المكسرات النيئة)."
+                        ],
+                        restrictedFoods: [
+                            "السكر الأبيض والحلويات الشرقية والغربية والمشروبات الغازية.",
+                            "العصائر المعلبة وحتى الطازجة المصفاة لسرعة رفعها لسكر الدم.",
+                            "المخبوزات المصنوعة من الدقيق الأبيض الفاخر (الفينو، الكرواسون).",
+                            "الوجبات السريعة والمقليات والدهون المهدرجة.",
+                            "اللحوم المصنعة (اللانشون، السجق، البرجر الجاهز)."
+                        ]
+                    },
+                    {
+                        id: "hypothyroidism",
+                        name: "قصور الغدة الدرقية",
+                        shortDesc: "انخفاض إنتاج هرمونات الغدة الدرقية مما يؤدي إلى بطء عمليات الأيض وحرق السعرات.",
+                        description: "قصور الغدة الدرقية هو حالة لا تنتج فيها الغدة الدرقية ما يكفي من الهرمونات الحيوية المسؤولة عن تنظيم معدل الأيض والطاقة في الجسم، مما يستدعي دعماً غذائياً غنياً باليود والسيلينيوم والزنك.",
+                        source: "أكاديمية التغذية وعلم النظم الغذائية (Academy of Nutrition and Dietetics)",
+                        causes: [
+                            "التهاب الغدة الدرقية المناعي الذاتي (مرض هاشيموتو).",
+                            "نقص عنصر اليود أو السيلينيوم في النظام الغذائي.",
+                            "العلاج الإشعاعي أو الجراحي السابق للغدة الدرقية.",
+                            "بعض الأدوية التي تؤثر على إفراز هرمون الثيروكسين."
+                        ],
+                        symptoms: [
+                            "زيادة غير مبررة في الوزن وصعوبة في فقدانه.",
+                            "الشعور المستمر بالبرودة والخمول والنعاس.",
+                            "جفاف الجلد وتساقط الشعر وتكسر الأظافر.",
+                            "الإمساك المزمن وضعف التركيز."
+                        ],
+                        dietPlan: [
+                            {
+                                mealName: "وجبة الإفطار",
+                                icon: "🌅",
+                                mainMeal: "2 بيضة أومليت بالخضروات (مصدر ممتاز لليود والسيلينيوم) + شريحة خبز حبوب كاملة.",
+                                alternatives: [
+                                    "بديل 1: كوب زبادي مدعم بالبروبيوتيك + 3 ملاعق شوفان + توت أو فراولة.",
+                                    "بديل 2: جبن قريش + طماطم وخيار + نصف رغيف بلدي."
+                                ]
+                            },
+                            {
+                                mealName: "سناك صباحي",
+                                icon: "🌰",
+                                mainMeal: "2 إلى 3 حبات من الجوز البرازيلي (أغنى مصدر طبيعي بعنصر السيلينيوم).",
+                                alternatives: [
+                                    "بديل 1: ثمرة موز صغيرة + كوب شاي أعشاب.",
+                                    "بديل 2: حفنة بذور يقطين (لب أبيض نيء) لغناها بالزنك."
+                                ]
+                            },
+                            {
+                                mealName: "وجبة الغداء",
+                                icon: "🍽️",
+                                mainMeal: "فيليه سمك مشوي أو تونة (180 جم) + 5 ملاعق أرز بسمتي + سلطة خضراء بملح مدعم باليود.",
+                                alternatives: [
+                                    "بديل 1: صدر ديك رومي أو دجاج مشوي + بطاطس مسلوقة متوسطة + جزر وبسلة سوتيه.",
+                                    "بديل 2: شريحة لحم بقري مشوية + طبق خضار مطبوخ + سلطة."
+                                ]
+                            },
+                            {
+                                mealName: "سناك مسائي",
+                                icon: "🍓",
+                                mainMeal: "طبق صغير من التوت أو الفراولة الغنية بمضادات الأكسدة.",
+                                alternatives: [
+                                    "بديل 1: ثمرة تفاح مقطعة مع رشة قرفة.",
+                                    "بديل 2: كوب لبن رايب."
+                                ]
+                            },
+                            {
+                                mealName: "وجبة العشاء",
+                                icon: "🌙",
+                                mainMeal: "سلطة تونة بالخضروات الورقية وزيت الزيتون والليمون.",
+                                alternatives: [
+                                    "بديل 1: بيضة مسلوقة + كوب زبادي خالي الدسم.",
+                                    "بديل 2: شوربة عدس أو خضار دافئة بدون كريمة."
+                                ]
+                            }
+                        ],
+                        allowedFoods: [
+                            "الأسماك البحرية والمأكولات البحرية (مصدر أساسي لليود).",
+                            "البيض ومنتجات الألبان المدعمة باليود وفيتامين D.",
+                            "المكسرات خاصة الجوز البرازيلي وبذور اليقطين (السيلينيوم والزنك).",
+                            "الفواكه الغنية بمضادات الأكسدة (التوت، الفراولة، البرتقال).",
+                            "الأطعمة الغنية بالألياف للوقاية من الإمساك."
+                        ],
+                        restrictedFoods: [
+                            "الإفراط في تناول الخضروات الصليبية نيئة (الكرنب، القرنبيط، البروكلي) — يُفضل طهيها جيداً.",
+                            "منتجات الصويا بكثرة (توفو، حليب الصويا) لأنها قد تعيق امتصاص دواء الغدة.",
+                            "الأطعمة فائقة المعالجة والسكريات التي تزيد الالتهاب والوزن.",
+                            "تناول الكافيين أو مكملات الحديد والكالسيوم في نفس توقيت دواء الغدة (يجب الفصل بـ 4 ساعات)."
+                        ]
+                    }
+                ]
+            },
+            {
+                groupId: "group-2",
+                groupTitle: "المجموعة الثانية: أمراض القلب والأوعية الدموية",
+                groupIcon: "❤️",
+                groupDesc: "تركز على ضبط ضغط الدم ومستويات الدهون والكوليسترول لحماية الشرايين وعضلة القلب.",
+                diseases: [
+                    {
+                        id: "hypertension",
+                        name: "ارتفاع ضغط الدم (نظام DASH)",
+                        shortDesc: "زيادة قوة تدفق الدم ضد جدران الشرايين، ويُعالج غذائياً ببروتوكول DASH العالمي.",
+                        description: "ارتفاع ضغط الدم (القاتل الصامت) يتطلب تقليل الصوديوم (ملح الطعام) وزيادة البوتاسيوم والمغنيسيوم والكالسيوم في الغذاء اليومي لإرخاء الأوعية الدموية.",
+                        source: "المعهد القومي للقلب والرئة والدم (NHLBI - DASH Diet Guidelines)",
+                        causes: [
+                            "الإفراط في تناول ملح الطعام (الصوديوم) والأغذية المحفوظة.",
+                            "السمنة وقلة النشاط البدني والتوتر المزمن.",
+                            "التدخين وتناول المنبهات بكثرة.",
+                            "العوامل الوراثية والتقدم في العمر."
+                        ],
+                        symptoms: [
+                            "غالباً لا تظهر أعراض واضحة في المراحل الأولى.",
+                            "صداع في مؤخرة الرأس خاصة في الصباح.",
+                            "دوخة أو طنين في الأذن أو ضيق في التنفس عند المجهود."
+                        ],
+                        dietPlan: [
+                            {
+                                mealName: "وجبة الإفطار",
+                                icon: "🌅",
+                                mainMeal: "شوفان بالحليب قليل الدسم + شرائح موز (غني بالبوتاسيوم) + ملعقة عسل نحل.",
+                                alternatives: [
+                                    "بديل 1: جبن قريش بدون ملح + طماطم وخيار + نصف رغيف بلدي.",
+                                    "بديل 2: فول مدمس بدون ملح مع كمون وليمون وزيت زيتون + خبز أسمر."
+                                ]
+                            },
+                            {
+                                mealName: "سناك صباحي",
+                                icon: "🍌",
+                                mainMeal: "ثمرة موز متوسطة أو ثمرة برتقال (لتعزيز البوتاسيوم).",
+                                alternatives: [
+                                    "بديل 1: حفنة لوز نيء غير مملح (غني بالمغنيسيوم).",
+                                    "بديل 2: كوب كركديه بارد أو دافئ بدون سكر مضاف."
+                                ]
+                            },
+                            {
+                                mealName: "وجبة الغداء",
+                                icon: "🍽️",
+                                mainMeal: "صدر دجاج مشوي متبل بالأعشاب والليمون (بدون ملح) + 5 ملاعق أرز + طبق سبانخ أو فاصوليا خضراء.",
+                                alternatives: [
+                                    "بديل 1: سمك مشوي بالردة والكمون + سلطة خضراء كبيرة + بطاطس مشوية بالقشر.",
+                                    "بديل 2: لحم بتلو مسلوق + طبق خضار سوتيه + 4 ملاعق فريك."
+                                ]
+                            },
+                            {
+                                mealName: "سناك مسائي",
+                                icon: "🥗",
+                                mainMeal: "كوب زبادي قليل الدسم + خيار مقطع.",
+                                alternatives: [
+                                    "بديل 1: ثمرة كنتالوب أو بطيخ.",
+                                    "بديل 2: 3 حبات مشمش مجفف."
+                                ]
+                            },
+                            {
+                                mealName: "وجبة العشاء",
+                                icon: "🌙",
+                                mainMeal: "طبق سلطة يونانية بجبن قليل الملح وزيت الزيتون + شريحة توست أسمر.",
+                                alternatives: [
+                                    "بديل 1: بيضة مسلوقة بدون ملح مع رشة فلفل أسود وكمون + خضروات.",
+                                    "بديل 2: كوب لبن رايب قليل الدسم + ثمرة تفاح."
+                                ]
+                            }
+                        ],
+                        allowedFoods: [
+                            "الأطعمة الغنية بالبوتاسيوم (الموز، البطاطس المشوية، السبانخ، البرتقال، الطماطم).",
+                            "الحبوب الكاملة والبقوليات غير المملحة.",
+                            "الأعشاب والتوابل الطبيعية كبديل للملح (الليمون، الثوم، الكمون، الزعتر، الكركم).",
+                            "منتجات الألبان قليلة أو منزوعة الدسم (مصدر للكالسيوم).",
+                            "المكسرات والبذور النيئة غير المملحة."
+                        ],
+                        restrictedFoods: [
+                            "ملح الطعام الزائد (يجب ألا يتجاوز 1500-2300 مجم صوديوم يومياً).",
+                            "المخللات، الفسيخ، الرنجة، والأسماك المملحة.",
+                            "الأجبان عالية الملوحة (الجبن الرومي، البراميلي، الفيتا المملحة).",
+                            "المعلبات، مكعبات مرقة الدجاج الجاهزة، والصلصات الجاهزة.",
+                            "الوجبات السريعة والمقرمشات المملحة (الشيبسي)."
+                        ]
+                    },
+                    {
+                        id: "hyperlipidemia",
+                        name: "ارتفاع الكوليسترول والدهون الثلاثية",
+                        shortDesc: "زيادة الدهون الضارة (LDL) في الدم مما يزيد خطر تصلب الشرايين.",
+                        description: "حالة تتميز بارتفاع مستوى البروتين الدهني منخفض الكثافة (LDL) والدهون الثلاثية، ويعتمد العلاج الغذائي على استبدال الدهون المشبعة بألياف قابلة للذوبان ودهون غير مشبعة.",
+                        source: "جمعية القلب الأمريكية (American Heart Association - AHA)",
+                        causes: [
+                            "الإكثار من الدهون المشبعة والمتحولة (السمن الصناعي، المقليات).",
+                            "الإفراط في السكريات والكربوهيدرات البسيطة (ترفع الدهون الثلاثية).",
+                            "قلة الألياف الغذائية في الوجبات اليومية.",
+                            "قلة الحركة والاستعداد الوراثي."
+                        ],
+                        symptoms: [
+                            "لا يسبب أعراضاً مباشرة ويُكتشف عبر تحليل صورة الدهون (Lipid Profile).",
+                            "في الحالات الشديدة قد تظهر ترسبات دهنية صفراء حول الجفون."
+                        ],
+                        dietPlan: [
+                            {
+                                mealName: "وجبة الإفطار",
+                                icon: "🌅",
+                                mainMeal: "طبق شوفان كامل الحبة بالحليب خالي الدسم + ملعقة بذور كتان مطحونة (تخفض الكوليسترول).",
+                                alternatives: [
+                                    "بديل 1: فول مدمس بزيت الزيتون البكر + نصف رغيف خبز شعير أو قمح كامل.",
+                                    "بديل 2: بياض 3 بيضات أومليت بالخضار + شريحة توست أسمر."
+                                ]
+                            },
+                            {
+                                mealName: "سناك صباحي",
+                                icon: "🍎",
+                                mainMeal: "ثمرة تفاح بالقشر (غني بألياف البكتين القابلة للذوبان).",
+                                alternatives: [
+                                    "بديل 1: حفنة جوز (عين جمل) نيء لغناه بأوميجا 3 النباتي.",
+                                    "بديل 2: كوب شاي أخضر بدون سكر."
+                                ]
+                            },
+                            {
+                                mealName: "وجبة الغداء",
+                                icon: "🍽️",
+                                mainMeal: "سمك ماكريل أو سلمون أو سردين مشوي (200 جم) + 5 ملاعق أرز بني + سلطة خضراء.",
+                                alternatives: [
+                                    "بديل 1: صدر دجاج منزوع الجلد مشوي + طبق بامية أو باذنجان مشوي + سلطة.",
+                                    "بديل 2: طبق عدس أو لوبيا مطبوخ بزيت الزيتون بدون سمن + سلطة."
+                                ]
+                            },
+                            {
+                                mealName: "سناك مسائي",
+                                icon: "🥕",
+                                mainMeal: "أصابع جزر وخيار طازجة + 2 ملعقة حمص بالطحينة.",
+                                alternatives: [
+                                    "بديل 1: ثمرة برتقال أو جريب فروت.",
+                                    "بديل 2: حفنة لوز نيء."
+                                ]
+                            },
+                            {
+                                mealName: "وجبة العشاء",
+                                icon: "🌙",
+                                mainMeal: "كوب زبادي منزوع الدسم + ملعقة صغيرة بذور شيا + ثمرة كيوي.",
+                                alternatives: [
+                                    "بديل 1: جبن قريش بزيت الزيتون والزعتر + خيار.",
+                                    "بديل 2: طبق شوربة شوفان بالخضار."
+                                ]
+                            }
+                        ],
+                        allowedFoods: [
+                            "الشوفان والشعير والبقوليات (تحتوي على ألياف بيتا جلوكان التي ترتبط بالكوليسترول وتطرده).",
+                            "الأسماك الدهنية مرتين أسبوعياً على الأقل.",
+                            "زيت الزيتون البكر، زيت الكانولا، والأفوكادو.",
+                            "بذور الكتان المطحونة، بذور الشيا، وعين الجمل.",
+                            "التفاح، الحمضيات، الباذنجان، والبامية."
+                        ],
+                        restrictedFoods: [
+                            "السمن الصناعي والزبدة والقشطة والكريمة اللباني.",
+                            "اللحوم الدسمة، جلد الدواجن، واللحوم المصنعة.",
+                            "المقليات والوجبات السريعة والمخبوزات التجارية (المعجنات).",
+                            "صفار البيض (يُحدد بـ 2-3 صفار فقط أسبوعياً).",
+                            "السكريات والمشروبات المحلاة لرفعها المباشر للدهون الثلاثية."
+                        ]
+                    }
+                ]
+            },
+            {
+                groupId: "group-3",
+                groupTitle: "المجموعة الثالثة: أمراض الجهاز الهضمي والكلى",
+                groupIcon: "🌿",
+                groupDesc: "تشمل الأنظمة العلاجية لتهدئة الجهاز الهضمي وتخفيف العبء الاستقلابي عن الكلى.",
+                diseases: [
+                    {
+                        id: "ibs",
+                        name: "متلازمة القولون العصبي (IBS)",
+                        shortDesc: "اضطراب وظيفي شائع في الأمعاء الغليظة يسبب الانتفاخ والتقلصات وتغير حركة الإخراج.",
+                        description: "القولون العصبي هو اضطراب هضمي يتأثر بنوعية الكربوهيدرات المخمرة (بروتوكول Low-FODMAP) والحالة النفسية، ويهدف الغذاء لتقليل الغازات وتهدئة حركة الأمعاء.",
+                        source: "الكلية الأمريكية لأمراض الجهاز الهضمي (ACG) وجامعة موناش (Low-FODMAP)",
+                        causes: [
+                            "حساسية الأمعاء تجاه بعض الكربوهيدرات سريعة التخمر (FODMAPs).",
+                            "التوتر النفسي والقلق واضطراب محور الدماغ-الأمعاء.",
+                            "عدم انتظام مواعيد الوجبات وتناول الطعام بسرعة."
+                        ],
+                        symptoms: [
+                            "آلام وتقلصات في البطن تتحسن بعد الإخراج.",
+                            "انتفاخ وغازات مستمرة.",
+                            "نوبات من الإسهال أو الإمساك أو التناوب بينهما."
+                        ],
+                        dietPlan: [
+                            {
+                                mealName: "وجبة الإفطار",
+                                icon: "🌅",
+                                mainMeal: "2 بيضة مسلوقة أو أومليت + شريحة خبز شوفان أو خبز خالي من الجلوتين + خيار مقشر.",
+                                alternatives: [
+                                    "بديل 1: كوب زبادي خالي من اللاكتوز + 3 ملاعق شوفان + شرائح موز غير ناضج تماماً.",
+                                    "بديل 2: جبن قريش قليل الدسم + شريحة توست أسمر محمص."
+                                ]
+                            },
+                            {
+                                mealName: "سناك صباحي",
+                                icon: "🍊",
+                                mainMeal: "ثمرة برتقال أو يوسفي + كوب نعناع دافئ بدون سكر.",
+                                alternatives: [
+                                    "بديل 1: حفنة فراولة طازجة أو ثمرة كيوي.",
+                                    "بديل 2: كوب يانسون أو بابونج دافئ لتهدئة التقلصات."
+                                ]
+                            },
+                            {
+                                mealName: "وجبة الغداء",
+                                icon: "🍽️",
+                                mainMeal: "صدر دجاج مشوي متبل بالكمون والزعتر + 5 ملاعق أرز أبيض أو بسمتي + كوسة وجزر مطبوخين جيداً.",
+                                alternatives: [
+                                    "بديل 1: سمك فيليه مشوي + بطاطس مسلوقة أو مهروسة + سلطة خيار وطماطم بدون بصل.",
+                                    "بديل 2: قطعة لحم أحمر مفروم مشوي + أرز + سبانخ مطبوخة."
+                                ]
+                            },
+                            {
+                                mealName: "سناك مسائي",
+                                icon: "🍌",
+                                mainMeal: "ثمرة موز متوسطة + 10 حبات سوداني أو جوز.",
+                                alternatives: [
+                                    "بديل 1: كوب فشار بدون إضافات حارة.",
+                                    "بديل 2: شاي زنجبيل دافئ."
+                                ]
+                            },
+                            {
+                                mealName: "وجبة العشاء",
+                                icon: "🌙",
+                                mainMeal: "علبة تونة مصفاة بالليمون + بطاطس مسلوقة صغيرة.",
+                                alternatives: [
+                                    "بديل 1: كوب زبادي خالي اللاكتوز + ملعقة بذور شيا.",
+                                    "بديل 2: شوربة جزر وكوسة مهروسة."
+                                ]
+                            }
+                        ],
+                        allowedFoods: [
+                            "البروتينات الصافية (الدجاج، الأسماك، البيض، اللحم الأحمر قليل الدهن).",
+                            "الأرز، الشوفان، البطاطس، والذرة.",
+                            "الخضروات قليلة التخمر (الجزر، الكوسة، الخيار، السبانخ، البطاطس).",
+                            "الفواكه منخفضة الفودماب (الموز، البرتقال، الفراولة، الكيوي، العنب).",
+                            "الأعشاب المهدئة (النعناع، البابونج، اليانسون، الزنجبيل، الكمون)."
+                        ],
+                        restrictedFoods: [
+                            "البقوليات غير المقشرة (الفول بقشره، العدس، الحمص، الفاصوليا البيضاء) في فترات التهيج.",
+                            "البصل والثوم والكرنب والقرنبيط والبروكلي.",
+                            "الحليب العادي الغني باللاكتوز (يُستبدل بخالي اللاكتوز أو الزبادي).",
+                            "التفاح، الكمثرى، البطيخ، والمانجو (عالية الفركتوز).",
+                            "المشروبات الغازية، القهوة على معدة فارغة، والأطعمة الحارة والمقلية."
+                        ]
+                    },
+                    {
+                        id: "ckd",
+                        name: "القصور الكلوي المزمن (المراحل المبكرة)",
+                        shortDesc: "تراجع تدريجي في وظائف الكلى يتطلب ضبط البروتين والصوديوم والبوتاسيوم والفوسفور.",
+                        description: "التغذية العلاجية لمرضى الكلى تهدف إلى تقليل تراكم الفضلات النيتروجينية في الدم والحفاظ على توازن الأملاح والمعادن وتأخير تطور القصور الكلوي.",
+                        source: "مؤسسة الكلى الوطنية (National Kidney Foundation - KDOQI Guidelines)",
+                        causes: [
+                            "مضاعفات مرض السكري غير المنضبط.",
+                            "ارتفاع ضغط الدم المزمن لفترات طويلة.",
+                            "التهابات الكلى المتكررة أو انسداد المسالك البولية."
+                        ],
+                        symptoms: [
+                            "تورم في القدمين والكاحلين وحول العينين.",
+                            "تغير في كمية ولون البول.",
+                            "إرهاق عام وضعف الشهية وغثيان أحياناً."
+                        ],
+                        dietPlan: [
+                            {
+                                mealName: "وجبة الإفطار",
+                                icon: "🌅",
+                                mainMeal: "بياض 2 بيضة أومليت بزيت الزيتون + نصف رغيف خبز أبيض (أقل في الفوسفور والبوتاسيوم) + خيار.",
+                                alternatives: [
+                                    "بديل 1: 3 ملاعق لبنة أو جبن كريمي قليل الملح + شريحة توست أبيض + فلفل رومي.",
+                                    "بديل 2: عصيدة سميد أو أرز مطبوخ بالماء مع ملعقة عسل نحل."
+                                ]
+                            },
+                            {
+                                mealName: "سناك صباحي",
+                                icon: "🍏",
+                                mainMeal: "ثمرة تفاح مقشرة أو كمثرى (فواكه منخفضة البوتاسيوم).",
+                                alternatives: [
+                                    "بديل 1: حفنة عنب أحمر أو فراولة.",
+                                    "بديل 2: شريحة أناناس طازج."
+                                ]
+                            },
+                            {
+                                mealName: "وجبة الغداء",
+                                icon: "🍽️",
+                                mainMeal: "كمية محددة من البروتين عالي القيمة الحيوية (90-100 جم صدر دجاج) + 6 ملاعق أرز أبيض + كوسة مسلوقة.",
+                                alternatives: [
+                                    "بديل 1: 100 جم سمك فيليه مشوي + مكرونة مسلوقة بزيت الزيتون والأعشاب + جزر مسلوق.",
+                                    "بديل 2: 90 جم لحم بتلو مسلوق + أرز أبيض + فاصوليا خضراء (مصفاة من ماء السلق)."
+                                ]
+                            },
+                            {
+                                mealName: "سناك مسائي",
+                                icon: "🍿",
+                                mainMeal: "كوب فشار محضر في المنزل بدون ملح.",
+                                alternatives: [
+                                    "بديل 1: بسكويت سادة قليل الملح.",
+                                    "بديل 2: ثمرة خوخ أو تفاح."
+                                ]
+                            },
+                            {
+                                mealName: "وجبة العشاء",
+                                icon: "🌙",
+                                mainMeal: "سلطة خيار وخس وفلفل رومي بزيت الزيتون والليمون + شريحة خبز أبيض.",
+                                alternatives: [
+                                    "بديل 1: بياض بيضة مسلوقة + كوب شاي أعشاب.",
+                                    "بديل 2: طبق شوربة لسان عصفور بالخضار قليل البوتاسيوم بدون مرقة جاهزة."
+                                ]
+                            }
+                        ],
+                        allowedFoods: [
+                            "البروتينات عالية القيمة الحيوية بكميات مقننة حسب وزن الجسم ومرحلة الكلى (بياض البيض، الدجاج، السمك).",
+                            "الفواكه منخفضة البوتاسيوم (التفاح، العنب، الفراولة، الأناناس، الخوخ).",
+                            "الخضروات منخفضة البوتاسيوم (الخيار، الخس، الكوسة، الفلفل الرومي، البصل).",
+                            "الأرز الأبيض، المكرونة، والخبز الأبيض (مفضلة لمرضى الكلى لانخفاض الفوسفور والبوتاسيوم بها).",
+                            "نقع وتصفية الخضروات النشوية (Leaching) لتقليل محتواها من البوتاسيوم."
+                        ],
+                        restrictedFoods: [
+                            "الأطعمة عالية البوتاسيوم (الموز، البرتقال، الطماطم، البطاطس غير المنقوعة، السبانخ، التمر).",
+                            "الأطعمة عالية الفوسفور (المكسرات، البقوليات، الشوكولاتة، المشروبات الغازية الداكنة، الألبان بكثرة).",
+                            "الملح والمخللات والأطعمة المعلبة واللحوم المصنعة.",
+                            "الإفراط في تناول اللحوم والبروتينات لتجنب إجهاد الكلى."
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. حالة التطبيق (Application State)
+        // =========================================================================
+        let userMetrics = {
+            calculated: false,
+            age: 0,
+            gender: 'male',
+            weight: 0,
+            height: 0,
+            activity: 1.375,
+            bmi: 0,
+            bmiCategory: '',
+            bmr: 0,
+            tdee: 0,
+            protein: 0
+        };
+
+        // =========================================================================
+        // 3. دوال التنقل بين الصفحات (Navigation Functions)
+        // =========================================================================
+        function switchView(viewName) {
+            // إخفاء جميع الأقسام
+            document.getElementById('view-calculator').classList.add('hidden');
+            document.getElementById('view-groups').classList.add('hidden');
+            document.getElementById('view-disease-detail').classList.add('hidden');
+
+            // تحديث أزرار الشريط العلوي
+            const navCalc = document.getElementById('nav-calc-btn');
+            const navGroups = document.getElementById('nav-groups-btn');
+
+            navCalc.className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
+            navGroups.className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
+
+            if (viewName === 'calculator') {
+                document.getElementById('view-calculator').classList.remove('hidden');
+                navCalc.className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition";
+            } else if (viewName === 'groups') {
+                document.getElementById('view-groups').classList.remove('hidden');
+                navGroups.className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition";
+            } else if (viewName === 'detail') {
+                document.getElementById('view-disease-detail').classList.remove('hidden');
+                navGroups.className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition";
+            }
+
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function goToGroups() {
+            if (!userMetrics.calculated) {
+                showToast("تنبيه: يُفضل إدخال بياناتك في الحاسبة أولاً، أو يمكنك استعراض المجموعات مباشرة.");
+            }
+            switchView('groups');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-message');
+            const toastText = document.getElementById('toast-text');
+            toastText.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        // =========================================================================
+        // 4. منطق حساب المؤشرات الغذائية الأربعة (Clinical Formulas)
+        // =========================================================================
+        document.getElementById('nutrition-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const gender = document.querySelector('input[name="gender"]:checked').value;
+            const age = parseFloat(document.getElementById('age').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const activity = parseFloat(document.getElementById('activity').value);
+
+            if (!age || !weight || !height || age <= 0 || weight <= 0 || height <= 0) {
+                showToast("يرجى إدخال قيم صحيحة للسن والوزن والطول.");
+                return;
+            }
+
+            // 1. حساب مؤشر كتلة الجسم (BMI)
+            const heightInMeters = height / 100;
+            const bmi = weight / (heightInMeters * heightInMeters);
+            let bmiCategory = "";
+            let bmiBadgeClass = "";
+            let bmiDesc = "";
+
+            if (bmi < 18.5) {
+                bmiCategory = "نحافة (نقص وزن)";
+                bmiBadgeClass = "bg-blue-100 text-blue-700";
+                bmiDesc = "الوزن أقل من المعدل الطبيعي، يُنصح بزيادة السعرات الصحية.";
+            } else if (bmi >= 18.5 && bmi < 25) {
+                bmiCategory = "وزن مثالي (طبيعي)";
+                bmiBadgeClass = "bg-emerald-100 text-emerald-700";
+                bmiDesc = "مؤشر كتلة الجسم ضمن النطاق الصحي المثالي.";
+            } else if (bmi >= 25 && bmi < 30) {
+                bmiCategory = "زيادة في الوزن";
+                bmiBadgeClass = "bg-amber-100 text-amber-700";
+                bmiDesc = "زيادة طفيفة عن الوزن المثالي، يُنصح بتنظيم السعرات والنشاط.";
+            } else {
+                bmiCategory = "سمنة";
+                bmiBadgeClass = "bg-rose-100 text-rose-700";
+                bmiDesc = "ارتفاع في مؤشر كتلة الجسم يتطلب متابعة غذائية لتقليل المخاطر.";
+            }
+
+            // 2. حساب معدل الأيض الأساسي (BMR) بمعادلة Mifflin-St Jeor
+            let bmr = (10 * weight) + (6.25 * height) - (5 * age);
+            bmr = (gender === 'male') ? (bmr + 5) : (bmr - 161);
+
+            // 3. حساب إجمالي الطاقة اليومية (Total Energy / TDEE)
+            const tdee = bmr * activity;
+
+            // 4. حساب احتياج البروتين اليومي (Protein Requirement) بناءً على النشاط
+            let proteinFactor = 0.8; // الحد الأساسي RDA
+            if (activity === 1.375) proteinFactor = 1.0;
+            else if (activity === 1.55) proteinFactor = 1.2;
+            else if (activity === 1.725) proteinFactor = 1.4;
+            else if (activity === 1.9) proteinFactor = 1.6;
+
+            const protein = weight * proteinFactor;
+
+            // حفظ النتائج في الحالة
+            userMetrics = {
+                calculated: true,
+                age, gender, weight, height, activity,
+                bmi: bmi.toFixed(1),
+                bmiCategory,
+                bmr: Math.round(bmr),
+                tdee: Math.round(tdee),
+                protein: Math.round(protein)
+            };
+
+            // تحديث واجهة النتائج
+            document.getElementById('res-bmi').textContent = userMetrics.bmi;
+            const badgeEl = document.getElementById('bmi-badge');
+            badgeEl.textContent = bmiCategory;
+            badgeEl.className = `px-2.5 py-1 rounded-full text-xs font-bold ${bmiBadgeClass}`;
+            document.getElementById('bmi-desc').textContent = bmiDesc;
+
+            document.getElementById('res-bmr').textContent = userMetrics.bmr.toLocaleString('en-US');
+            document.getElementById('res-tdee').textContent = userMetrics.tdee.toLocaleString('en-US');
+            document.getElementById('res-protein').textContent = userMetrics.protein;
+            document.getElementById('protein-factor-badge').textContent = `${proteinFactor} جم/كجم`;
+
+            // تحديث الشريط العلوي المثبت
+            document.getElementById('pin-bmi').textContent = `${userMetrics.bmi} (${bmiCategory})`;
+            document.getElementById('pin-bmr').textContent = userMetrics.bmr;
+            document.getElementById('pin-tdee').textContent = userMetrics.tdee;
+            document.getElementById('pin-protein').textContent = userMetrics.protein;
+            document.getElementById('pinned-metrics-bar').classList.remove('hidden');
+
+            // إظهار بطاقات النتائج وإخفاء Placeholder
+            document.getElementById('results-placeholder').classList.add('hidden');
+            document.getElementById('results-container').classList.remove('hidden');
+        });
+
+        // =========================================================================
+        // 5. بناء صفحة المجموعات المرضية الثلاث (Render Groups)
+        // =========================================================================
+        function renderGroups() {
+            const container = document.getElementById('groups-container');
+            container.innerHTML = '';
+
+            diseasesData.forEach((group, index) => {
+                const groupCard = document.createElement('div');
+                groupCard.className = "bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between hover:border-emerald-300 transition";
+
+                let diseasesButtonsHTML = '';
+                group.diseases.forEach(disease => {
+                    diseasesButtonsHTML += `
+                        <button onclick="openDiseaseDetail('${group.groupId}', '${disease.id}')" 
+                            class="w-full text-right p-4 rounded-2xl bg-slate-50 hover:bg-emerald-50 border border-slate-200/80 hover:border-emerald-300 transition group flex items-center justify-between gap-3">
+                            <div>
+                                <h4 class="font-bold text-slate-800 group-hover:text-emerald-800 text-sm sm:text-base">${disease.name}</h4>
+                                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${disease.shortDesc}</p>
+                            </div>
+                            <span class="w-8 h-8 rounded-xl bg-white text-emerald-600 border border-slate-200 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                                </svg>
+                            </span>
+                        </button>
+                    `;
+                });
+
+                groupCard.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-12 h-12 rounded-2xl bg-emerald-50 text-2xl flex items-center justify-center border border-emerald-100">${group.groupIcon}</span>
+                            <div>
+                                <span class="text-[11px] font-extrabold text-emerald-600">مجموعة رقم ${index + 1}</span>
+                                <h3 class="text-lg font-extrabold text-slate-800 leading-snug">${group.groupTitle}</h3>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-5 leading-relaxed">${group.groupDesc}</p>
+                        
+                        <div class="space-y-3">
+                            <span class="block text-xs font-bold text-slate-400">اختر الحالة لعرض البروتوكول الغذائي:</span>
+                            ${diseasesButtonsHTML}
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(groupCard);
+            });
+        }
+
+        // =========================================================================
+        // 6. فتح صفحة تفاصيل المرض والدايت بلان والبدائل (Render Disease Detail)
+        // =========================================================================
+        function openDiseaseDetail(groupId, diseaseId) {
+            const group = diseasesData.find(g => g.groupId === groupId);
+            if (!group) return;
+            const disease = group.diseases.find(d => d.id === diseaseId);
+            if (!disease) return;
+
+            // تعبئة البيانات الأساسية
+            document.getElementById('detail-group-badge').textContent = group.groupTitle;
+            document.getElementById('detail-disease-name').textContent = disease.name;
+            document.getElementById('detail-disease-desc').textContent = disease.description;
+            document.getElementById('detail-disease-source').textContent = disease.source;
+
+            // السعرات في رسالة التحذير
+            document.getElementById('warning-user-calories').textContent = userMetrics.calculated
+                ? `${userMetrics.tdee}`
+                : "غير محدد (احسب سعراتك أولاً)";
+
+            // تعبئة الأسباب
+            const causesList = document.getElementById('detail-disease-causes');
+            causesList.innerHTML = disease.causes.map(c => `<li>${c}</li>`).join('');
+
+            // تعبئة الأعراض
+            const symptomsList = document.getElementById('detail-disease-symptoms');
+            symptomsList.innerHTML = disease.symptoms.map(s => `<li>${s}</li>`).join('');
+
+            // تعبئة الوجبات والبدائل
+            const mealsContainer = document.getElementById('detail-diet-meals');
+            mealsContainer.innerHTML = '';
+
+            disease.dietPlan.forEach((meal, idx) => {
+                const altListHTML = meal.alternatives.map(alt => `
+                    <li class="p-2.5 rounded-xl bg-white border border-emerald-100 text-xs sm:text-sm text-slate-700 flex items-start gap-2">
+                        <span class="text-emerald-600 font-bold">•</span>
+                        <span>${alt}</span>
+                    </li>
+                `).join('');
+
+                const mealCard = document.createElement('div');
+                mealCard.className = "bg-slate-50/70 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between";
+                mealCard.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-extrabold">
+                                <span>${meal.icon}</span>
+                                <span>${meal.mealName}</span>
+                            </span>
+                            <span class="text-[11px] font-bold text-slate-400">الخيار الأساسي</span>
+                        </div>
+                        <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed mb-4">
+                            ${meal.mainMeal}
+                        </p>
+                    </div>
+
+                    <div>
+                        <button onclick="toggleAlternatives('alt-box-${idx}', this)" 
+                            class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold transition flex items-center justify-between">
+                            <span>🔄 عرض البدائل الغذائية المتاحة (${meal.alternatives.length})</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+
+                        <div id="alt-box-${idx}" class="hidden mt-3 pt-3 border-t border-slate-200 space-y-2 fade-in">
+                            <span class="block text-[11px] font-bold text-emerald-700 mb-1">بدائل مكافئة في القيمة الغذائية:</span>
+                            <ul class="space-y-2">
+                                ${altListHTML}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                mealsContainer.appendChild(mealCard);
+            });
+
+            // تعبئة المصادر المسموحة
+            const allowedList = document.getElementById('detail-allowed-foods');
+            allowedList.innerHTML = disease.allowedFoods.map(item => `
+                <li class="flex items-start gap-2.5 bg-white/80 p-3 rounded-xl border border-emerald-100">
+                    <span class="text-emerald-600 font-extrabold mt-0.5">✓</span>
+                    <span class="leading-relaxed">${item}</span>
+                </li>
+            `).join('');
+
+            // تعبئة الممنوعات
+            const restrictedList = document.getElementById('detail-restricted-foods');
+            restrictedList.innerHTML = disease.restrictedFoods.map(item => `
+                <li class="flex items-start gap-2.5 bg-white/80 p-3 rounded-xl border border-rose-100">
+                    <span class="text-rose-600 font-extrabold mt-0.5">✕</span>
+                    <span class="leading-relaxed">${item}</span>
+                </li>
+            `).join('');
+
+            switchView('detail');
+        }
+
+        // دالة إظهار/إخفاء بدائل كل وجبة
+        function toggleAlternatives(boxId, btnElement) {
+            const box = document.getElementById(boxId);
+            const arrow = btnElement.querySelector('svg');
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                arrow.style.transform = 'rotate(180deg)';
+            } else {
+                box.classList.add('hidden');
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // تهيئة المجموعات عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            renderGroups();
+        });
+    </script>
+</body>
+
+</html>
